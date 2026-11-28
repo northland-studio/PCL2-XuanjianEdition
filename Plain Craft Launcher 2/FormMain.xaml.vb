@@ -429,6 +429,12 @@ Public Class FormMain
                         EndProgram(False)
                 End Select
             End If
+            '玄剑公会账号门禁：未登录时遮挡界面，不能使用下载与启动
+            Try
+                ModGuild.Boot()
+            Catch ex As Exception
+                Logger.Error(ex, "初始化玄剑账号模块失败")
+            End Try
             '启动加载器池
             Try
                 JavaInit() '延后到同意协议后再执行，避免在初次启动时进行进程操作
@@ -1257,6 +1263,7 @@ Public Class FormMain
         OtherHelp = 0
         OtherAbout = 1
         OtherTest = 2
+        OtherGuild = 4
         InstanceOverall = 0
         InstanceSetup = 1
         InstanceModify = 2

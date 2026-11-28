@@ -405,6 +405,7 @@ EndHint:
     Public FrmOtherHelp As PageOtherHelp
     Public FrmOtherAbout As PageOtherAbout
     Public FrmOtherTest As PageOtherTest
+    Public FrmGuild As PageGuild
 
     '登录页面声明
     Public FrmLoginLegacy As PageLoginLegacy

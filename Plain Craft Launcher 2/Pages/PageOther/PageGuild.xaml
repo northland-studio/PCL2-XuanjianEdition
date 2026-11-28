@@ -1,0 +1,66 @@
+<local:MyPageRight
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:PCL" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d" x:Class="PageGuild"
+    PanScroll="PanBack" RenderOptions.BitmapScalingMode="LowQuality">
+    <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
+        <StackPanel x:Name="PanMain" Margin="25,10">
+
+            <local:MyCard Margin="0,15" Title="玄剑账号">
+                <StackPanel Margin="25,40,23,20">
+                    <TextBlock x:Name="LabName" FontSize="19" FontWeight="Bold" Text="正在读取账号信息……" />
+                    <TextBlock x:Name="LabInfo" Margin="0,8,0,0" LineHeight="20" TextWrapping="Wrap" Text="" />
+                    <StackPanel Orientation="Horizontal" Height="36" Margin="0,14,0,0">
+                        <local:MyButton x:Name="BtnRefresh" Text="刷新" MinWidth="100" Height="34" Margin="0,0,12,0" ColorType="Highlight" Click="BtnRefresh_Click" />
+                        <local:MyButton x:Name="BtnLogout" Text="退出登录" MinWidth="100" Height="34" Margin="0,0,12,0" Click="BtnLogout_Click" />
+                        <local:MyButton x:Name="BtnSite" Text="打开公会网站" MinWidth="130" Height="34" Click="BtnSite_Click" />
+                    </StackPanel>
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="在线情况">
+                <StackPanel Margin="25,40,23,20">
+                    <TextBlock x:Name="LabOnline" LineHeight="20" TextWrapping="Wrap" Text="正在读取……" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="更新提醒">
+                <StackPanel Margin="25,40,23,20">
+                    <TextBlock x:Name="LabUpdates" LineHeight="20" TextWrapping="Wrap" Text="正在读取……" />
+                    <StackPanel x:Name="PanUpdates" Margin="0,10,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="玄剑姬">
+                <StackPanel Margin="25,40,23,20">
+                    <TextBlock Text="向公会知识库提问，回答会标注引用来源。" Margin="0,0,0,8" FontSize="12.5" />
+                    <TextBox x:Name="TxtAsk" Height="36" Padding="10,0" MaxLength="300" VerticalContentAlignment="Center" />
+                    <StackPanel Orientation="Horizontal" Height="36" Margin="0,10,0,0">
+                        <local:MyButton x:Name="BtnAsk" Text="提问" MinWidth="100" Height="34" Margin="0,0,12,0" ColorType="Highlight" Click="BtnAsk_Click" />
+                        <local:MyButton x:Name="BtnAskClear" Text="清空回答" MinWidth="100" Height="34" Click="BtnAskClear_Click" />
+                    </StackPanel>
+                    <TextBlock x:Name="LabAnswer" Margin="0,14,0,0" LineHeight="21" TextWrapping="Wrap" Text="" />
+                    <StackPanel x:Name="PanSources" Margin="0,10,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="公会投影库">
+                <StackPanel Margin="25,40,23,20">
+                    <TextBlock Text="搜索公会投影并直接下载到 .minecraft\schematics。" Margin="0,0,0,8" FontSize="12.5" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="TxtProj" Grid.Column="0" Height="36" Padding="10,0" MaxLength="60" VerticalContentAlignment="Center" />
+                        <local:MyButton x:Name="BtnProj" Grid.Column="1" Text="搜索" MinWidth="90" Height="34" Margin="10,0,0,0" ColorType="Highlight" Click="BtnProj_Click" />
+                    </Grid>
+                    <TextBlock x:Name="LabProj" Margin="0,10,0,0" FontSize="12.5" TextWrapping="Wrap" Text="" />
+                    <StackPanel x:Name="PanProj" Margin="0,8,0,0" />
+                </StackPanel>
+            </local:MyCard>
+
+        </StackPanel>
+    </local:MyScrollViewer>
+</local:MyPageRight>
