@@ -67,3 +67,14 @@ jobs:
       with:
         name: ${{ matrix.configuration }} ${{ env.describe }}
         path: Plain Craft Launcher 2\obj\${{ matrix.configuration }}\PCL2_DLPatched.exe
+
+    # 仅用于本地冒烟测试：打包含依赖的完整输出目录
+    - name: Pack Full Output
+      run: Compress-Archive -Path "Plain Craft Launcher 2\bin\${{ matrix.configuration }}\*" -DestinationPath "full-${{ matrix.configuration }}.zip" -Force
+
+    - name: Upload Full Output
+      uses: actions/upload-artifact@v4
+      if: matrix.configuration == 'Release'
+      with:
+        name: full-${{ matrix.configuration }}
+        path: full-${{ matrix.configuration }}.zip
