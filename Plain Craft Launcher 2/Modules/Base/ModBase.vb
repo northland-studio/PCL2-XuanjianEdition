@@ -51,6 +51,20 @@ Public Module ModBase
     ''' </summary>
     Public PathImage As String = "pack://application:,,,/Images/"
     ''' <summary>
+    ''' 把历史上写入配置文件的「带程序集名的内嵌图片地址」归一化为与程序集名无关的写法。
+    ''' 例如 pack://application:,,,/PCL2_DLPatched;component/Images/Blocks/Grass.png
+    ''' 会被改成 pack://application:,,,/Images/Blocks/Grass.png。
+    ''' 各版本实例的 PCL\Setup.ini 会把 Logo 之类的地址持久化，
+    ''' 程序集改名后旧值仍然指向老程序集，导致版本列表图标全部加载失败。
+    ''' </summary>
+    Public Function NormalizeImageAddress(Address As String) As String
+        If String.IsNullOrEmpty(Address) Then Return Address
+        If Not Address.StartsWithF("pack://application:,,,/", True) Then Return Address
+        Dim Mark As Integer = Address.IndexOf(";component/", System.StringComparison.OrdinalIgnoreCase)
+        If Mark < 0 Then Return Address
+        Return "pack://application:,,," & Address.Substring(Mark + ";component".Length)
+    End Function
+    ''' <summary>
     ''' 程序的缓存文件夹路径，以 \ 结尾。
     ''' </summary>
     Public PathTemp As String = PathUtils.AddSlashSuffix(If(Settings.Get(Of String)("SystemSystemCache") = "", Path.GetTempPath() & "PCL\", Settings.Get(Of String)("SystemSystemCache")).Replace("/", "\"))

@@ -78,7 +78,7 @@ Public Class MySkin
     Public Sub Load()
         Try
             '检查文件存在
-            Address = Loader.Output
+            Address = NormalizeImageAddress(Loader.Output)
             If String.IsNullOrEmpty(Address) Then Throw New Exception("皮肤加载器 " & Loader.Name & " 没有输出")
             If Not Address.StartsWithF(PathImage) AndAlso Not FileUtils.Exists(Address) Then Throw New FileNotFoundException("皮肤文件未找到", Address)
             '加载

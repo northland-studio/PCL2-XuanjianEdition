@@ -60,6 +60,8 @@ Public Class MyBitmap
     End Sub
     Public Sub New(FilePathOrResourceName As String)
         Try
+            '兼容历史配置里带程序集名的内嵌图片地址（程序集改名前写入的）
+            FilePathOrResourceName = NormalizeImageAddress(FilePathOrResourceName)
             FilePathOrResourceName = FilePathOrResourceName.Replace("pack://application:,,,/images/", PathImage)
             '兼容 WPF 风格的站内相对资源地址（如 /Images/Heads/Logo.png）
             If FilePathOrResourceName.StartsWithF("/") AndAlso Not FilePathOrResourceName.StartsWithF("//") Then
