@@ -19,7 +19,7 @@ Public Module ModBase
     '版本信息
     '本分支（PCL2-DLPatched）的公测版本号。这里是唯一来源：
     '启动日志、崩溃报告、关于页显示的版本都取自它，改这一处即可。
-    Public Const VersionDisplay As String = "PCL 2.99.0-DLP-Beta v0.1"
+    Public Const VersionDisplay As String = "PCL 3.0.1-DLP-Beta"
 #If DEBUG Then
     Public Const BuildTypeDisplay As String = "开发版"
     Public Const BuildType As BuildTypes = BuildTypes.Debug

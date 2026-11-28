@@ -1,4 +1,7 @@
+Imports System.Windows.Input
+Imports System.Windows.Media
 Imports System.Windows.Threading
+Imports Newtonsoft.Json.Linq
 
 Public Class PageLaunchRight
     Implements IRefreshable, IDispatcherUnhandledException
@@ -10,6 +13,12 @@ Public Class PageLaunchRight
         PanHint.Visibility =
             (BuildType <> BuildTypes.Release AndAlso VersionBranchMain = "Official" AndAlso
              CurrentRank < DonationRank.Rank23 AndAlso Not Settings.Get(Of Boolean)("HintSnapshot")).ToVisibility
+        '玄剑公会卡片
+        Try
+            RefreshGuild()
+        Catch ex As Exception
+            Logger.Warn(ex, "初始化启动页玄剑公会卡片失败")
+        End Try
     End Sub
 
 #Region "主页"
@@ -287,6 +296,245 @@ Public Class PageLaunchRight
 
     Private LoadedContentHash As ULong? = Nothing
     Private LoadContentLock As New Object
+
+#End Region
+
+#Region "玄剑公会"
+
+    Private GuildProjectionQuery As String = ""
+
+    ''' <summary>刷新玄剑公会的四张卡片（账号与在线、更新提醒、玄剑姬、投影库）。可在任意线程调用。</summary>
+    Public Sub RefreshGuild()
+        If Not ModGuild.IsLoggedIn Then
+            RunInUi(Sub()
+                        LabGlName.Text = "未登录玄剑账号"
+                        LabGlInfo.Text = "登录后可以使用公会知识库与投影库。"
+                        LabGlOnline.Text = ""
+                        LabGlUpdates.Text = "登录后可查看公告、日报与 Wiki 更新。"
+                        PanGlUpdates.Children.Clear()
+                    End Sub)
+            Return
+        End If
+        RunInNewThread(
+            Sub()
+                Dim Snapshot = ModGuildData.LoadAccountSnapshot()
+                Dim Rows = ModGuildData.LoadUpdates()
+                RunInUi(Sub() RenderGuildAccount(Snapshot, Rows))
+                LoadGuildProjections(GuildProjectionQuery)
+            End Sub, "GuildLaunchRefresh", ThreadPriority.BelowNormal)
+    End Sub
+
+    Private Sub RenderGuildAccount(Snapshot As ModGuildData.AccountSnapshot, Rows As List(Of ModGuildData.UpdateRow))
+        LabGlName.Text = If(String.IsNullOrEmpty(Snapshot.Name), "玄剑账号", Snapshot.Name)
+        LabGlInfo.Text = ModGuildData.AccountLines(Snapshot)
+        LabGlOnline.Text = ModGuildData.OnlineText(Snapshot)
+
+        If Rows Is Nothing OrElse Rows.Count = 0 Then
+            LabGlUpdates.Text = "读取更新提醒失败，请稍后重试。"
+            PanGlUpdates.Children.Clear()
+            Return
+        End If
+        LabGlUpdates.Text = "最近 7 天："
+        PanGlUpdates.Children.Clear()
+        Dim BtnRow As New StackPanel With {
+            .Orientation = Orientation.Horizontal,
+            .Margin = New Thickness(0, 6, 0, 0)
+        }
+        For Each Row In Rows
+            PanGlUpdates.Children.Add(New TextBlock With {
+                .Text = $"{Row.Label}：{Row.Count} 条",
+                .FontSize = 12.5,
+                .Margin = New Thickness(0, 2, 0, 0)
+            })
+            If Row.Count > 0 Then
+                BtnRow.Children.Add(GuildLinkButton($"{Row.Label}（{Row.Count}）", Row.Url))
+            End If
+        Next
+        If BtnRow.Children.Count > 0 Then PanGlUpdates.Children.Add(BtnRow)
+    End Sub
+
+    Private Function GuildLinkButton(Text As String, Url As String) As Button
+        Dim Btn As New Button With {
+            .Content = Text,
+            .Height = 28,
+            .Padding = New Thickness(10, 0, 10, 0),
+            .Margin = New Thickness(0, 0, 6, 0),
+            .FontSize = 12,
+            .Cursor = Cursors.Hand
+        }
+        Btn.SetResourceReference(Control.BackgroundProperty, "ColorBrush7")
+        Btn.SetResourceReference(Control.ForegroundProperty, "ColorBrush1")
+        AddHandler Btn.Click, Sub(sender As Object, e As RoutedEventArgs) OpenWebsite(Url)
+        Return Btn
+    End Function
+
+    '玄剑姬
+    Private Sub BtnGlAsk_Click(sender As Object, e As MouseButtonEventArgs)
+        Dim Question = If(TxtGlAsk.Text, "").Trim()
+        If Question = "" Then
+            Hint("请先输入要提问的内容", HintType.Red)
+            TxtGlAsk.Focus()
+            Return
+        End If
+        If Not BtnGlAsk.IsEnabled Then Return
+        BtnGlAsk.IsEnabled = False
+        LabGlAnswer.Text = "玄剑姬正在查阅公会资料……"
+        PanGlSources.Children.Clear()
+        RunInNewThread(
+            Sub()
+                Try
+                    Dim Json = ModGuild.Ask(Question)
+                    Dim Ok As Boolean = Json IsNot Nothing AndAlso Json.Value(Of Boolean?)("ok") = True
+                    RunInUi(
+                        Sub()
+                            If Ok Then
+                                LabGlAnswer.Text = If(Json.Value(Of String)("answer"), "（没有收到回答内容）")
+                                RenderGuildSources(Json)
+                            Else
+                                LabGlAnswer.Text = GuildFriendlyError(If(Json Is Nothing, Nothing, Json.Value(Of String)("error")))
+                            End If
+                        End Sub)
+                Catch ex As Exception
+                    Logger.Warn(ex, "玄剑姬提问失败")
+                    RunInUi(Sub() LabGlAnswer.Text = GuildFriendlyError(ex.Message))
+                Finally
+                    RunInUi(Sub() BtnGlAsk.IsEnabled = True)
+                End Try
+            End Sub, "GuildLaunchAsk", ThreadPriority.Normal)
+    End Sub
+
+    Private Sub RenderGuildSources(Json As Newtonsoft.Json.Linq.JObject)
+        Dim Sources = TryCast(Json("sources"), Newtonsoft.Json.Linq.JArray)
+        If Sources Is Nothing Then Return
+        For Each Source In Sources
+            Dim Obj = TryCast(Source, Newtonsoft.Json.Linq.JObject)
+            If Obj Is Nothing Then Continue For
+            Dim TitleText = If(Obj.Value(Of String)("title"), "参考资料")
+            Dim Url = Obj.Value(Of String)("url")
+            If String.IsNullOrEmpty(Url) Then
+                PanGlSources.Children.Add(New TextBlock With {
+                    .Text = "· " & TitleText,
+                    .FontSize = 12,
+                    .Margin = New Thickness(0, 2, 0, 0)
+                })
+            Else
+                PanGlSources.Children.Add(GuildLinkButton(TitleText, If(Url.StartsWith("http"), Url, ModGuild.GuildSite & Url)))
+            End If
+        Next
+    End Sub
+
+    Private Function GuildFriendlyError(Raw As String) As String
+        If String.IsNullOrEmpty(Raw) Then Return "提问失败，请稍后重试。"
+        If Raw.Contains("Insufficient Balance") OrElse Raw.Contains("额度") Then
+            Return "玄剑姬暂时不可用：服务端模型额度不足，请联系公会管理员充值后再试。"
+        End If
+        If Raw.Contains("rate_limited") Then Return "提问太频繁了，请等一会儿再试。"
+        If Raw.Contains("服务暂时不可用") Then Return "玄剑姬暂时不可用，请稍后再试。"
+        Dim Clean = Raw.Split(New String() {vbCrLf, vbLf}, StringSplitOptions.None)(0)
+        If Clean.Length > 120 Then Clean = Clean.Substring(0, 120) & "……"
+        Return "提问失败：" & Clean
+    End Function
+
+    '投影库
+    Private Sub BtnGlProj_Click(sender As Object, e As MouseButtonEventArgs)
+        GuildProjectionQuery = If(TxtGlProj.Text, "").Trim()
+        LabGlProj.Text = "正在搜索……"
+        PanGlProj.Children.Clear()
+        RunInNewThread(Sub() LoadGuildProjections(GuildProjectionQuery), "GuildLaunchProj", ThreadPriority.Normal)
+    End Sub
+
+    Private Sub LoadGuildProjections(Query As String)
+        Dim Total As Integer = 0
+        Dim Items = ModGuildData.LoadProjections(Query, Total)
+        '启动页只展示最新的 4 条，避免主页过长
+        Dim Shown As New List(Of Newtonsoft.Json.Linq.JObject)
+        If Items IsNot Nothing Then
+            For Each Item In Items
+                If Shown.Count >= 4 Then Exit For
+                Shown.Add(Item)
+            Next
+        End If
+        RunInUi(Sub() RenderGuildProjections(Shown, Total, Items Is Nothing OrElse Items.Count = 0))
+    End Sub
+
+    Private Sub RenderGuildProjections(Items As List(Of Newtonsoft.Json.Linq.JObject), Total As Integer, Empty As Boolean)
+        PanGlProj.Children.Clear()
+        If Empty Then
+            LabGlProj.Text = If(String.IsNullOrEmpty(GuildProjectionQuery), "投影库暂时没有内容。", "没有搜到匹配的投影。")
+            Return
+        End If
+        LabGlProj.Text = $"共 {Total} 个投影，显示最新 {Items.Count} 个（完整列表见「玄剑 → 投影库」）："
+        For Each Item In Items
+            PanGlProj.Children.Add(MakeGuildProjectionRow(Item))
+        Next
+    End Sub
+
+    Private Function MakeGuildProjectionRow(Item As Newtonsoft.Json.Linq.JObject) As FrameworkElement
+        Dim Row As New Grid With {
+            .Margin = New Thickness(0, 3, 0, 3),
+            .MinHeight = 40
+        }
+        Row.ColumnDefinitions.Add(New ColumnDefinition With {.Width = New GridLength(1, GridUnitType.Star)})
+        Row.ColumnDefinitions.Add(New ColumnDefinition With {.Width = GridLength.Auto})
+
+        Dim Info As New StackPanel
+        Info.Children.Add(New TextBlock With {
+            .Text = ModGuildData.ProjectionTitle(Item),
+            .FontSize = 13,
+            .FontWeight = FontWeights.SemiBold
+        })
+        Dim Meta As New TextBlock With {
+            .Text = ModGuildData.ProjectionMetaText(Item),
+            .FontSize = 11,
+            .TextTrimming = TextTrimming.CharacterEllipsis
+        }
+        Meta.SetResourceReference(TextBlock.ForegroundProperty, "ColorBrush2")
+        Info.Children.Add(Meta)
+        Grid.SetColumn(Info, 0)
+        Row.Children.Add(Info)
+
+        Dim Btn As New Button With {
+            .Content = "下载",
+            .Height = 28,
+            .Padding = New Thickness(12, 0, 12, 0),
+            .FontSize = 12,
+            .Cursor = Cursors.Hand,
+            .VerticalAlignment = VerticalAlignment.Center
+        }
+        Btn.SetResourceReference(Control.BackgroundProperty, "ColorBrush7")
+        Btn.SetResourceReference(Control.ForegroundProperty, "ColorBrush1")
+        Dim Id = Item.Value(Of Integer?)("id")
+        Dim TitleText = ModGuildData.ProjectionTitle(Item)
+        AddHandler Btn.Click, Sub(sender As Object, e As RoutedEventArgs) DownloadGuildProjection(Id, TitleText, Btn)
+        Grid.SetColumn(Btn, 1)
+        Row.Children.Add(Btn)
+        Return Row
+    End Function
+
+    Private Sub DownloadGuildProjection(Id As Integer?, Title As String, Btn As Button)
+        If Id Is Nothing Then Return
+        Btn.IsEnabled = False
+        Btn.Content = "获取中……"
+        RunInNewThread(
+            Sub()
+                Try
+                    Dim LocalPath = ModGuildData.DownloadProjection(Id, Title)
+                    RunInUi(
+                        Sub()
+                            Btn.Content = "已下载"
+                            Hint($"已保存到 {LocalPath}", HintType.Green)
+                        End Sub)
+                Catch ex As Exception
+                    Logger.Warn(ex, "下载公会投影失败")
+                    RunInUi(
+                        Sub()
+                            Btn.Content = "下载"
+                            Btn.IsEnabled = True
+                            Hint("下载失败：" & ex.Message, HintType.Red)
+                        End Sub)
+                End Try
+            End Sub, "GuildLaunchDownload", ThreadPriority.Normal)
+    End Sub
 
 #End Region
 

@@ -405,7 +405,12 @@ EndHint:
     Public FrmOtherHelp As PageOtherHelp
     Public FrmOtherAbout As PageOtherAbout
     Public FrmOtherTest As PageOtherTest
-    Public FrmGuild As PageGuild
+
+    '玄剑公会页面声明
+    Public FrmGuildLeft As PageGuildLeft
+    Public FrmGuildAccount As PageGuildAccount
+    Public FrmGuildAsk As PageGuildAsk
+    Public FrmGuildProjection As PageGuildProjection
 
     '登录页面声明
     Public FrmLoginLegacy As PageLoginLegacy

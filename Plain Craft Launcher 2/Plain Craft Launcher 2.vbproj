@@ -373,8 +373,17 @@
     <Compile Include="Pages\PageOther\PageOtherAbout.xaml.vb">
       <DependentUpon>PageOtherAbout.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Pages\PageOther\PageGuild.xaml.vb">
-      <DependentUpon>PageGuild.xaml</DependentUpon>
+    <Compile Include="Pages\PageGuild\PageGuildLeft.xaml.vb">
+      <DependentUpon>PageGuildLeft.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\PageGuild\PageGuildAccount.xaml.vb">
+      <DependentUpon>PageGuildAccount.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\PageGuild\PageGuildAsk.xaml.vb">
+      <DependentUpon>PageGuildAsk.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\PageGuild\PageGuildProjection.xaml.vb">
+      <DependentUpon>PageGuildProjection.xaml</DependentUpon>
     </Compile>
     <Compile Include="Pages\PageOther\PageOtherHelp.xaml.vb">
       <DependentUpon>PageOtherHelp.xaml</DependentUpon>
@@ -634,7 +643,19 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
-    <Page Include="Pages\PageOther\PageGuild.xaml">
+    <Page Include="Pages\PageGuild\PageGuildLeft.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Pages\PageGuild\PageGuildAccount.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Pages\PageGuild\PageGuildAsk.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Pages\PageGuild\PageGuildProjection.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
@@ -735,6 +756,7 @@
     <Compile Include="Modules\Base\ModAnimation.vb" />
     <Compile Include="Modules\Base\MyBitmap.vb" />
     <Compile Include="Modules\Guild\ModGuild.vb" />
+    <Compile Include="Modules\Guild\ModGuildData.vb" />
     <Compile Include="Modules\Guild\ModGuildUi.vb" />
     <Compile Include="Modules\ModMain.vb" />
     <Compile Include="Modules\Base\ModBase.vb" />

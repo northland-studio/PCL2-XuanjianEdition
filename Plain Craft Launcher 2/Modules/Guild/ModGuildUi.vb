@@ -145,6 +145,12 @@ Public Module ModGuildUi
                     ModGuild.HeartbeatStart()
                     RefreshDots()
                     HideGate()
+                    Try
+                        If FrmLaunchRight IsNot Nothing Then FrmLaunchRight.RefreshGuild()
+                        If FrmGuildAccount IsNot Nothing Then FrmGuildAccount.RefreshAll()
+                    Catch ex As Exception
+                        Logger.Warn(ex, "刷新玄剑公会页面失败")
+                    End Try
                     Hint("已登录玄剑公会账号：" & ModGuild.DisplayName, HintType.Green)
                 Else
                     SetGateStatus("登录未完成，请重试。")
@@ -158,9 +164,9 @@ Public Module ModGuildUi
 
 #Region "导航红点"
 
-    ''' <summary>根据未读数量刷新「玄剑账号」导航项标题上的红点。</summary>
+    ''' <summary>根据未读数量刷新顶部「玄剑」导航项标题上的红点。</summary>
     Public Sub RefreshDots()
-        If FrmOtherLeft Is Nothing Then Return
+        If FrmMain Is Nothing Then Return
         Dim Unread As Integer = 0
         Dim Sync As Newtonsoft.Json.Linq.JObject = ModGuild.SyncCache
         If Sync IsNot Nothing Then
@@ -171,15 +177,15 @@ Public Module ModGuildUi
                 If Node IsNot Nothing Then Unread += CInt(If(Node.Value(Of Integer?)("count"), 0))
             Next
         End If
-        Dim Title = If(Unread > 0, $"玄剑账号（{Unread}）", "玄剑账号")
-        RunInUi(Sub()
-                    Dim Item As FrameworkElement = Nothing
-                    For Each Child In FrmOtherLeft.PanItem.Children
-                        Dim Li = TryCast(Child, MyListItem)
-                        If Li IsNot Nothing AndAlso Li.Tag IsNot Nothing AndAlso Val(Li.Tag) = FormMain.PageSubType.OtherGuild Then Item = Li
-                    Next
-                    If Item IsNot Nothing Then DirectCast(Item, MyListItem).Title = Title
-                End Sub)
+        Dim Title = If(Unread > 0, $"玄剑（{Unread}）", "玄剑")
+        RunInUi(
+            Sub()
+                Try
+                    FrmMain.BtnTitleSelect5.Text = Title
+                Catch ex As Exception
+                    Logger.Warn(ex, "刷新玄剑导航红点失败")
+                End Try
+            End Sub)
     End Sub
 
 #End Region

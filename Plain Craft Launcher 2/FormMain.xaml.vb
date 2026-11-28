@@ -1240,6 +1240,10 @@ Public Class FormMain
         ''' 帮助详情。这是一个副页面。
         ''' </summary>
         HelpDetail = 9
+        ''' <summary>
+        ''' 玄剑公会。这是玄剑启动器新增的一级页面。
+        ''' </summary>
+        Guild = 10
     End Enum
     ''' <summary>
     ''' 次要页面种类。其数值必须与 StackPanel 中的下标一致。
@@ -1263,13 +1267,15 @@ Public Class FormMain
         OtherHelp = 0
         OtherAbout = 1
         OtherTest = 2
-        OtherGuild = 4
         InstanceOverall = 0
         InstanceSetup = 1
         InstanceModify = 2
         InstanceMod = 3
         InstanceModDisabled = 4
         InstanceExport = 5
+        GuildAccount = 0
+        GuildAsk = 1
+        GuildProjection = 2
     End Enum
     ''' <summary>
     ''' 获取次级页面的名称。若并非次级页面则返回空字符串，故可以以此判断是否为次级页面。
@@ -1330,6 +1336,9 @@ Public Class FormMain
                 Case PageType.InstanceSetup
                     If FrmInstanceLeft Is Nothing Then FrmInstanceLeft = New PageInstanceLeft
                     Return FrmInstanceLeft.PageID
+                Case PageType.Guild
+                    If FrmGuildLeft Is Nothing Then FrmGuildLeft = New PageGuildLeft
+                    Return FrmGuildLeft.PageID
                 Case Else
                     Return 0 '没有子页面
             End Select
@@ -1379,6 +1388,14 @@ Public Class FormMain
     '引发实际页面切换的入口
     Private IsChangingPage As Boolean = False
     ''' <summary>
+    ''' 获取某个一级页面在顶部导航栏 StackPanel 中的下标。
+    ''' 大部分页面与枚举值一致，玄剑页面例外（枚举值为 10，实际排在导航栏第 6 位）。
+    ''' </summary>
+    Private Function TitleIndexOf(Page As PageType) As Integer
+        If Page = PageType.Guild Then Return 5
+        Return CInt(Page)
+    End Function
+    ''' <summary>
     ''' 切换页面，并引起对应选择 UI 的改变。
     ''' </summary>
     Public Sub PageChange(Stack As PageStackData, Optional SubType As PageSubType = PageSubType.Default)
@@ -1386,7 +1403,7 @@ Public Class FormMain
             '切换到主页面
             PageChangeExit()
             IsChangingPage = True '防止下面的勾选直接触发了 PageChangeActual
-            CType(PanTitleSelect.Children(Stack), MyRadioButton).SetChecked(True, True, PageNameGet(PageCurrent) = "")
+            CType(PanTitleSelect.Children(TitleIndexOf(Stack.Page)), MyRadioButton).SetChecked(True, True, PageNameGet(PageCurrent) = "")
             IsChangingPage = False
             Select Case Stack.Page
                 Case PageType.Download
@@ -1398,6 +1415,9 @@ Public Class FormMain
                 Case PageType.Other
                     If FrmOtherLeft Is Nothing Then FrmOtherLeft = New PageOtherLeft
                     CType(FrmOtherLeft.PanItem.Children(SubType), MyListItem).SetChecked(True, True, Stack = PageCurrent)
+                Case PageType.Guild
+                    If FrmGuildLeft Is Nothing Then FrmGuildLeft = New PageGuildLeft
+                    CType(FrmGuildLeft.PanItem.Children(SubType), MyListItem).SetChecked(True, True, Stack = PageCurrent)
             End Select
             PageChangeActual(Stack, SubType)
         Else
@@ -1413,7 +1433,7 @@ Public Class FormMain
     ''' <summary>
     ''' 通过点击导航栏改变页面。
     ''' </summary>
-    Private Sub BtnTitleSelect_Click(sender As MyRadioButton, raiseByMouse As Boolean) Handles BtnTitleSelect0.Check, BtnTitleSelect1.Check, BtnTitleSelect2.Check, BtnTitleSelect3.Check, BtnTitleSelect4.Check
+    Private Sub BtnTitleSelect_Click(sender As MyRadioButton, raiseByMouse As Boolean) Handles BtnTitleSelect0.Check, BtnTitleSelect1.Check, BtnTitleSelect2.Check, BtnTitleSelect3.Check, BtnTitleSelect4.Check, BtnTitleSelect5.Check
         If IsChangingPage Then Return
         PageChangeActual(Val(sender.Tag))
     End Sub
@@ -1501,6 +1521,9 @@ Public Class FormMain
                 Case PageType.Other '更多
                     If FrmOtherLeft Is Nothing Then FrmOtherLeft = New PageOtherLeft
                     PageChangeAnim(FrmOtherLeft, FrmOtherLeft.PageGet(SubType))
+                Case PageType.Guild '玄剑
+                    If FrmGuildLeft Is Nothing Then FrmGuildLeft = New PageGuildLeft
+                    PageChangeAnim(FrmGuildLeft, FrmGuildLeft.PageGet(SubType))
                 Case PageType.InstanceSelect '版本选择
                     If FrmSelectLeft Is Nothing Then FrmSelectLeft = New PageSelectLeft
                     If FrmSelectRight Is Nothing Then FrmSelectRight = New PageSelectRight

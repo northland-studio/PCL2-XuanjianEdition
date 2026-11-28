@@ -50,15 +50,6 @@ Public Class PageOtherLeft
         If sender.Tag IsNot Nothing Then PageChange(Val(sender.Tag))
     End Sub
 
-    ''' <summary>
-    ''' 玄剑账号页：单独处理，避免与「新功能投票」共用 Tag 号导致误跳转。
-    ''' </summary>
-    Private Sub TryGuild(sender As Object, e As RouteEventArgs) Handles ItemGuild.Changed
-        If Not ItemGuild.Checked Then Return
-        PageChange(FormMain.PageSubType.OtherGuild)
-        e.Handled = True
-    End Sub
-
     Public Function PageGet(Optional ID As FormMain.PageSubType = -1)
         If ID = -1 Then ID = PageID
         Select Case ID
@@ -71,9 +62,6 @@ Public Class PageOtherLeft
             Case FormMain.PageSubType.OtherTest
                 If FrmOtherTest Is Nothing Then FrmOtherTest = New PageOtherTest
                 Return FrmOtherTest
-            Case FormMain.PageSubType.OtherGuild
-                If FrmGuild Is Nothing Then FrmGuild = New PageGuild
-                Return FrmGuild
             Case Else
                 Throw New Exception("未知的更多子页面种类：" & ID)
         End Select
