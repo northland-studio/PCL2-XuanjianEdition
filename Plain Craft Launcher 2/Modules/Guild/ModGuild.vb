@@ -1,8 +1,6 @@
-﻿Imports System.IO
-Imports System.Net
+Imports System.IO
 Imports System.Net.Http
-Imports System.Net
-Imports System.Net.Http.Sockets
+Imports System.Net.Sockets
 Imports System.Security.Cryptography
 Imports System.Text
 Imports Newtonsoft.Json.Linq
@@ -457,7 +455,7 @@ Public Module ModGuild
     Public Function LoadProfile() As Boolean
         Try
             Dim Json = ApiGet("/api/launcher/profile")
-            If Json.Value(Of Boolean?)("ok") IsNot True Then Return False
+            If Json.Value(Of Boolean?)("ok") <> True Then Return False
             Profile = TryCast(Json("user"), JObject)
             Dim MemberNode = TryCast(Json("member"), JObject)
             If MemberNode IsNot Nothing Then
