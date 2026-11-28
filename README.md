@@ -2,7 +2,7 @@
 
 <img src="docs/images/icon.png" width="96" align="right" alt="PCL2 玄剑公会定制版图标">
 
-**PCL2 Xuanjian Guild Edition** — 基于 [Plain Craft Launcher 2](https://github.com/Meloong-Git/PCL) 的第三方修改版，由玄剑公会（北域工作室 Northland Studio）负责开发与维护。
+**PCL2 Xuanjian Guild Edition** — 基于 [Plain Craft Launcher 2](https://github.com/Meloong-Git/PCL) 的第三方修改版，由玄剑公会主持、北域工作室 （Northland Studio）负责开发与维护。
 
 本项目与龙腾猫跃及 PCL 官方项目**无关**。名称、版本标识与界面提示均已标明这是第三方修改版。
 
