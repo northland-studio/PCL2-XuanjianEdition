@@ -1,4 +1,4 @@
-ublic Class ExportOption
+Public Class ExportOption
     Public Property Title As String
     Public Property Description As String
     Public Property Rules As String

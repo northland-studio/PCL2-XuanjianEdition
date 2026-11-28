@@ -1,19 +1,35 @@
-# PCL2-DLPatched
+# PCL2 玄剑公会定制版
 
-基于 [Plain Craft Launcher 2](https://github.com/Meloong-Git/PCL) 的第三方修改版，由玄剑公会（北域工作室 Northland Studio）维护。
+**PCL2 Xuanjian Guild Edition** — 基于 [Plain Craft Launcher 2](https://github.com/Meloong-Git/PCL) 的第三方修改版，由玄剑公会（北域工作室 Northland Studio）维护。
 
 本项目与龙腾猫跃及 PCL 官方项目**无关**。名称、版本标识与界面提示均已标明这是第三方修改版。
+
+- 官网：<https://xuanjian.top>
+- 下载：见 [Releases](https://github.com/northland-studio/PCL2-XuanjianEdition/releases)
+- 产物：`PCL2-XuanjianEdition.exe`（需连同同目录 DLL 一起使用）
 
 ---
 
 ## 这是什么
 
-上游 2.99.0.0 版本关闭了 Minecraft 原版游戏与整合包的下载功能。本分支恢复了下载能力，并在此基础上增加了面向公会使用的定制功能：
+上游 2.99.0.0 关闭了 Minecraft 原版游戏与整合包的下载功能。本分支恢复了下载能力，并在此基础上围绕公会日常使用做了定制。
+
+### 恢复与修补
 
 - **恢复原版游戏下载**：与 2.98 及更早版本一致，可正常获取版本列表、安装任意版本
 - **可配置的自定义下载源**：支持内置源（Mojang 官方、BMCLAPI）与自建 CDN 的增删、排序与启停
-- **正版登录**：内置自建的微软应用 Client ID（已通过 Minecraft 应用注册审核），支持使用正版账号登录
-- **空壳「更多」页**：原有小工具已移除，页面保留待重做
+- **正版登录**：内置自建的微软应用 Client ID，支持使用正版账号登录
+
+### 公会定制
+
+- **玄剑账号登录**：使用公会网站（xuanjian.top）账号，浏览器内完成 OAuth（PKCE）授权，令牌以 DPAPI 加密存放于本机
+- **未登录门禁**：未登录时启动器仅显示登录引导，登录后解锁下载、启动与公会功能
+- **「玄剑」一级页面**：左侧导航新增「玄剑」，含三个子页
+  - **账号**：昵称、游戏 ID、头衔、贡献点、成员状态、任务进度、启动器与游戏内在线人数、更新提醒
+  - **玄剑姬**：公会知识库问答，回答附带来源词条
+  - **投影库**：搜索与下载公会投影（`.litematic`），按当前所选版本的版本隔离目录落盘
+- **启动页公会卡片**：启动页右侧常驻账号概览、更新提醒、玄剑姬与最新投影，未登录时显示登录引导
+- **更新红点**：公告、日报、决策与 Wiki 有更新时，「玄剑」导航项标题显示未读数
 
 ### 相对上游的行为差异
 
@@ -26,6 +42,7 @@
 | 主题切换 | 赞助解锁 | 移除入口，仅保留不透明度与背景自定义 |
 | 百宝箱 | 未提供 | 已移除（保留「你知道吗」提示文本） |
 | 更新检查、联网公告 | 有 | 不包含（开源实现中未提供） |
+| 公会账号 / 玄剑页 | 无 | 有 |
 
 ---
 
@@ -33,17 +50,25 @@
 
 ### 直接使用
 
-从 [Releases](https://github.com/homo1145147/PCL2-DLPatched/releases) 或 GitHub Actions 的 Artifacts 下载编译产物，解压后运行 `PCL2_DLPatched.exe`。
+从 [Releases](https://github.com/northland-studio/PCL2-XuanjianEdition/releases) 或 GitHub Actions 的 Artifacts 下载编译产物，解压后运行 `PCL2-XuanjianEdition.exe`。
 
 > 请将整个文件夹一起使用，`exe` 依赖同目录下的 `MeloongCore.dll`、`PCLCS.dll` 等文件。
 
 **建议**：把启动器放在单独文件夹，不要与其他版本的 PCL 混放。各版本的设置共用注册表路径 `HKCU\Software\PCLDebug`，混放容易互相覆盖。
 
+### 登录玄剑账号
+
+首次启动会显示登录引导层，点击「登录玄剑账号」后会在浏览器中打开公会网站的授权页，授权完成后自动回到启动器。
+
+- 回调地址：`http://127.0.0.1:17666/oauth/callback`（本机回环，固定端口）
+- 令牌存放：`%APPDATA%\PCL\guild-auth.dat`，使用 Windows DPAPI（当前用户）加密
+- 退出登录：「玄剑 → 账号 → 退出登录」，会同时撤销服务端令牌
+
 ### 切换下载源
 
 「下载 → 自定义下载源」中可以：
 
-- 添加自定义源：填写名称与根地址（如 `https://mc-cdn.example.com`）
+- 添加自定义源：填写名称与根地址（如 `https://mc-cdn.xuanjian.top`）
 - 调整顺序：列表顺序即优先级，靠前的源会先被尝试
 - 启停源：取消勾选即可临时停用
 - 测试源：拉取第一个启用源的版本清单，报告耗时与版本数
@@ -65,6 +90,15 @@
 3. 版本 JSON 中的 `downloads.client.url`、`libraries[].downloads.artifact.url`、`assetIndex.url` 等地址**指向该 CDN 自身**
 
 满足以上条件时，整个下载链路（版本 JSON → 客户端 → 库文件 → 资源文件）会全部走该 CDN。
+
+### 公会投影下载到哪
+
+投影文件按「当前所选启动版本」的版本隔离设置落盘：
+
+- 该版本启用了版本隔离 → `versions\<版本名>\schematics\`
+- 未启用版本隔离 → `.minecraft\schematics\`
+
+与 mod、存档的存放策略保持一致，请在「版本设置 → 高级 → 版本隔离」中确认当前状态。
 
 ---
 
@@ -93,15 +127,25 @@ dotnet restore PCLCS\PCLCS.csproj
 msbuild "Plain Craft Launcher 2\Plain Craft Launcher 2.vbproj" -p:Configuration=Release
 ```
 
-产物位于 `Plain Craft Launcher 2\bin\PCL2_DLPatched.exe`。
+产物位于 `Plain Craft Launcher 2\bin\PCL2-XuanjianEdition.exe`。
 
-> 编译失败并提示文件被占用时，请先关闭正在运行的 `PCL2_DLPatched.exe`。
+> 编译失败并提示文件被占用时，请先关闭正在运行的 `PCL2-XuanjianEdition.exe`。
 
 ### 通过 GitHub Actions 构建
 
-`.github/workflows/build.yml` 会在推送 `main` 分支或手动触发时构建 Debug 与 Release 两个配置，并上传产物。
+`.github/workflows/build.yml` 会在推送 `main` 分支、推送 `v*` 标签或手动触发时构建 Debug 与 Release 两个配置，产物为 `XuanjianEdition-<配置>`（单 exe）与 `full-<配置>`（含依赖的完整目录，供本地冒烟）。
 
-> Fork 仓库的 Actions 默认不执行 workflow，首次使用请在 **Settings → Actions** 中启用。
+### 发布
+
+推送形如 `v3.0.1.1` 的标签会自动构建并创建 GitHub Release：
+
+- 标题：`PCL2 Xuanjian Guild Edition v3.0.1.1 (Beta)`
+- 附件：`PCL2-XuanjianEdition.exe`
+- 标签后缀 `-alpha` / `-beta` / `-rc` 会写入标题的频道括号，默认 `Beta`
+
+```bash
+git tag v3.0.1.1 && git push origin v3.0.1.1
+```
 
 ---
 
@@ -110,20 +154,25 @@ msbuild "Plain Craft Launcher 2\Plain Craft Launcher 2.vbproj" -p:Configuration=
 ```
 Plain Craft Launcher 2/
 ├── Modules/
+│   ├── Guild/
+│   │   ├── ModGuild.vb            公会账号：OAuth PKCE、令牌持久化、心跳、API 封装
+│   │   ├── ModGuildUi.vb          未登录遮挡层与导航红点
+│   │   └── ModGuildData.vb        账号概览、更新提醒、投影库的数据读取
 │   ├── Minecraft/
 │   │   ├── DlSourceRule.vb        单个下载源的规则定义
 │   │   ├── DlSourceRegistry.vb    内置源（Mojang 官方、BMCLAPI）
 │   │   ├── DlSourceConfig.vb      下载源配置的读写与解析
 │   │   ├── ModDownload.vb         下载逻辑与源调度
 │   │   └── ...
-│   ├── ModSecret.vb               版本信息、请求头、正版登录 Client ID
-│   └── ...
-└── Pages/
-    ├── PageDownload/
-    │   ├── PageDownloadSource.xaml  自定义下载源配置页面
-    │   └── PageDownloadInstall.xaml 原版游戏下载页
-    └── PageOther/
-        └── PageOtherTest.xaml       空壳页面（待重做）
+│   └── ModSecret.vb               版本信息、请求头、正版登录 Client ID
+├── Pages/
+│   ├── PageGuild/                 玄剑一级页：左栏 + 账号 / 玄剑姬 / 投影库
+│   ├── PageLaunch/PageLaunchRight 启动页右侧的公会卡片
+│   ├── PageDownload/
+│   │   ├── PageDownloadSource.xaml  自定义下载源配置页面
+│   │   └── PageDownloadInstall.xaml 原版游戏下载页
+│   └── PageOther/
+│       └── PageOtherTest.xaml       空壳页面（待重做）
 ```
 
 ---
@@ -134,6 +183,7 @@ Plain Craft Launcher 2/
 - **部分镜像的防盗链**：项目已移除向所有请求附加的伪造 `Referer`，但如果镜像方另有 UA 或 IP 限制，仍可能返回 403。
 - **更新检查与联网公告**：上游这两部分依赖未公开的实现，本项目不包含。启动器不会自动更新。
 - **主题切换**：为遵守上游的许可要求（界面主要色相应保持蓝色），移除了主题切换入口。
+- **玄剑姬依赖服务端**：问答由公会网站提供，服务端模型额度用尽时会返回「额度不足」提示。
 
 ---
 
@@ -141,7 +191,7 @@ Plain Craft Launcher 2/
 
 本项目是 **Plain Craft Launcher 2** 的修改版本，遵循上游的 [PCL 分发有限许可](./LICENCE) 与《PCL 存储库合理使用指南》。
 
-- 修改内容以「PCL」开头命名（`PCL2-DLPatched`），并标注为第三方修改
+- 修改内容以「PCL」开头命名（`PCL2-XuanjianEdition`），并标注为第三方修改
 - 保留作者龙腾猫跃的署名、赞助链接与正版游戏劝导
 - 本项目开源，继续使用同一许可文件
 
