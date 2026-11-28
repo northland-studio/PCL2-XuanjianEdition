@@ -168,7 +168,7 @@ Public Class PageGuild
 
 #Region "玄剑姬"
 
-    Private Sub BtnAsk_Click(sender As Object, e As EventArgs)
+    Private Sub BtnAsk_Click(sender As Object, e As RoutedEventArgs)
         Dim Question = If(TxtAsk.Text, "").Trim()
         If Question = "" Then
             Hint("请先输入要提问的内容", HintType.Red)
@@ -219,7 +219,7 @@ Public Class PageGuild
             End Sub, "GuildAsk", ThreadPriority.Normal)
     End Sub
 
-    Private Sub BtnAskClear_Click(sender As Object, e As EventArgs)
+    Private Sub BtnAskClear_Click(sender As Object, e As RoutedEventArgs)
         LabAnswer.Text = ""
         PanSources.Children.Clear()
     End Sub
@@ -228,7 +228,7 @@ Public Class PageGuild
 
 #Region "投影库"
 
-    Private Sub BtnProj_Click(sender As Object, e As EventArgs)
+    Private Sub BtnProj_Click(sender As Object, e As RoutedEventArgs)
         ProjectionQuery = If(TxtProj.Text, "").Trim()
         LabProj.Text = "正在搜索……"
         PanProj.Children.Clear()
@@ -348,12 +348,12 @@ Public Class PageGuild
 
 #Region "按钮"
 
-    Private Sub BtnRefresh_Click(sender As Object, e As EventArgs)
+    Private Sub BtnRefresh_Click(sender As Object, e As RoutedEventArgs)
         RefreshAll()
         Hint("正在刷新玄剑账号信息……", Log:=False)
     End Sub
 
-    Private Sub BtnLogout_Click(sender As Object, e As EventArgs)
+    Private Sub BtnLogout_Click(sender As Object, e As RoutedEventArgs)
         If MyMsgBox("退出后需要重新登录才能继续使用启动器，确定退出吗？", "退出登录", "退出", "取消") <> 1 Then Return
         RunInNewThread(
             Sub()
@@ -362,7 +362,7 @@ Public Class PageGuild
             End Sub, "GuildLogout", ThreadPriority.Normal)
     End Sub
 
-    Private Sub BtnSite_Click(sender As Object, e As EventArgs)
+    Private Sub BtnSite_Click(sender As Object, e As RoutedEventArgs)
         OpenWebsite(ModGuild.GuildSite)
     End Sub
 
