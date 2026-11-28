@@ -766,7 +766,6 @@ Public Class FormMain
         Select Case Settings.Get(Of Integer)("UiLogoType")
             Case 0 '无
                 ShapeTitleLogo.Visibility = Visibility.Collapsed
-                ImgTitleGuild.Visibility = Visibility.Collapsed
                 LabTitleLogo.Visibility = Visibility.Collapsed
                 ImageTitleLogo.Visibility = Visibility.Collapsed
                 If Not IsNothing(FrmSetupUI) Then 'TODO: 和 FrmSetupUI 解耦
@@ -776,7 +775,6 @@ Public Class FormMain
                 End If
             Case 1 '默认
                 ShapeTitleLogo.Visibility = Visibility.Visible
-                ImgTitleGuild.Visibility = Visibility.Visible
                 LabTitleLogo.Visibility = Visibility.Collapsed
                 ImageTitleLogo.Visibility = Visibility.Collapsed
                 If Not IsNothing(FrmSetupUI) Then
@@ -786,7 +784,6 @@ Public Class FormMain
                 End If
             Case 2 '文本
                 ShapeTitleLogo.Visibility = Visibility.Collapsed
-                ImgTitleGuild.Visibility = Visibility.Collapsed
                 LabTitleLogo.Visibility = Visibility.Visible
                 ImageTitleLogo.Visibility = Visibility.Collapsed
                 If Not IsNothing(FrmSetupUI) Then
@@ -796,7 +793,6 @@ Public Class FormMain
                 End If
             Case 3 '图片
                 ShapeTitleLogo.Visibility = Visibility.Collapsed
-                ImgTitleGuild.Visibility = Visibility.Collapsed
                 LabTitleLogo.Visibility = Visibility.Collapsed
                 ImageTitleLogo.Visibility = Visibility.Visible
                 If Not IsNothing(FrmSetupUI) Then
