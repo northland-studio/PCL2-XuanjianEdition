@@ -1,4 +1,4 @@
-Imports System.Windows
+mports System.Windows
 Imports System.Windows.Controls
 Imports System.Windows.Input
 Imports System.Windows.Media
@@ -55,7 +55,7 @@ Public Module ModGuildUi
         }
 
         Stack.Children.Add(New TextBlock With {
-            .Text = "玄剑公会启动器",
+            .Text = "PCL2 玄剑公会定制版",
             .FontSize = 26,
             .FontWeight = FontWeights.SemiBold,
             .Foreground = Brushes.White,
@@ -63,7 +63,7 @@ Public Module ModGuildUi
             .Margin = New Thickness(0, 0, 0, 10)
         })
         Stack.Children.Add(New TextBlock With {
-            .Text = "使用玄剑公会账号登录后即可使用下载与启动功能",
+            .Text = "使用玄剑公会账号登录后即可使用下载、启动与公会功能",
             .FontSize = 13,
             .Foreground = New SolidColorBrush(Color.FromRgb(147, 164, 196)),
             .HorizontalAlignment = HorizontalAlignment.Center,

@@ -150,6 +150,11 @@ Public Module ModGuild
                         ModGuildUi.RefreshDots()
                         ModGuildUi.HideGate()
                         HeartbeatStart()
+                        Try
+                            If FrmLaunchRight IsNot Nothing Then FrmLaunchRight.RefreshGuild()
+                        Catch ex As Exception
+                            Logger.Warn(ex, "刷新启动页玄剑公会卡片失败")
+                        End Try
                     Else
                         ModGuildUi.ShowGate("登录状态已失效，请重新登录玄剑账号。")
                     End If

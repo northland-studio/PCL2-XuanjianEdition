@@ -202,10 +202,29 @@ Public Module ModGuildData
         Return $"#{Id} · {Author} · 下载 {Downloads} 次" & If(String.IsNullOrEmpty(TagText), "", " · " & TagText)
     End Function
 
-    ''' <summary>投影保存目录：.minecraft\schematics，不存在时创建。</summary>
+    ''' <summary>
+    ''' 投影保存目录：跟随当前选中版本的隔离目录（与 mods 一致），
+    ''' 即版本隔离开启时为 versions\&lt;版本&gt;\schematics，否则为 .minecraft\schematics。
+    ''' </summary>
     Public Function SchematicsFolder() As String
-        Dim McFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), ".minecraft")
-        Dim Folder = Path.Combine(McFolder, "schematics")
+        Dim Root As String = Nothing
+        Try
+            Dim Instance As McInstance = McInstanceSelected
+            If Instance IsNot Nothing Then Root = Instance.PathIndie
+        Catch ex As Exception
+            Logger.Warn(ex, "读取当前版本的隔离目录失败")
+        End Try
+        If String.IsNullOrEmpty(Root) Then
+            Try
+                Root = McFolderSelected
+            Catch ex As Exception
+                Logger.Warn(ex, "读取当前 Minecraft 文件夹失败")
+            End Try
+        End If
+        If String.IsNullOrEmpty(Root) Then
+            Root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), ".minecraft")
+        End If
+        Dim Folder = Path.Combine(Root, "schematics")
         If Not Directory.Exists(Folder) Then Directory.CreateDirectory(Folder)
         Return Folder
     End Function

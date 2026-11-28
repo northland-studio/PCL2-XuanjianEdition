@@ -449,7 +449,8 @@ Public Class FormMain
             '清理自动更新文件（本分支改用独立的可执行文件名，旧版 PCL 下载的更新文件一并清理）
             Try
                 FileUtils.Delete(Paths.Base & "PCL\Plain Craft Launcher 2.exe")
-                FileUtils.Delete(Paths.Base & "PCL\PCL2_DLPatched.exe")
+                FileUtils.Delete(Paths.Base & "PCL\PCL2-XuanjianEdition.exe")
+                FileUtils.Delete(Paths.Base & "PCL\PCL2-XuanjianEdition.exe")
             Catch ex As Exception
                 Logger.Warn(ex, "清理自动更新文件失败")
             End Try
@@ -459,13 +460,14 @@ Public Class FormMain
             If VersionBranchMain = "OpenSource" AndAlso Not Settings.Get(Of Boolean)("SystemDlPatchedIntroShown") Then
                 Settings.Set("SystemDlPatchedIntroShown", True)
                 MyMsgBox(
-                    $"这是 PCL2-DLPatched，基于 Plain Craft Launcher 2 的第三方修改版，与龙腾猫跃及官方项目无关。{vbCrLf}{vbCrLf}" &
-                    $"本分支相对原版的改动：{vbCrLf}" &
-                    $"- 恢复了 2.99.0.0 中原版游戏与整合包的下载功能{vbCrLf}" &
-                    $"- 内置了自建的微软登录 Client ID（已通过 Minecraft 应用注册审核），可直接使用正版登录{vbCrLf}" &
-                    $"- 「更多」页新增「自定义下载源」页面，功能开发中{vbCrLf}{vbCrLf}" &
+                    $"这是 PCL2 玄剑公会定制版（PCL2 Xuanjian Guild Edition），基于 Plain Craft Launcher 2 的第三方修改版，与龙腾猫跃及官方项目无关。{vbCrLf}{vbCrLf}" &
+                    $"本版本的改动：{vbCrLf}" &
+                    $"- 恢复原版游戏与整合包的下载功能，并接入公会自建镜像源{vbCrLf}" &
+                    $"- 内置玄剑公会账号登录，未登录无法使用启动器{vbCrLf}" &
+                    $"- 新增「玄剑」页面：账号、玄剑姬、投影库{vbCrLf}" &
+                    $"- 启动页展示公会动态与投影库更新{vbCrLf}{vbCrLf}" &
                     $"以下功能在当前版本中不可用：{vbCrLf}" &
-                    $"- 主题颜色切换：原版中需赞助解锁，本分支移除该入口，仅保留不透明度与背景自定义{vbCrLf}" &
+                    $"- 主题颜色切换：仅保留不透明度与背景自定义{vbCrLf}" &
                     $"- 更新检查与联网通知、自定义下载：未包含在开源实现中{vbCrLf}{vbCrLf}" &
                     $"这条说明只会显示这一次。",
                     "关于本版本")

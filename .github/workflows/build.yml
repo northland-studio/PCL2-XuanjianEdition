@@ -1,9 +1,13 @@
 name: Build
 on:
   push:
+    branches:
+      - main
     paths:
       - 'Plain Craft Launcher 2/**'
       - '.github/workflows/**'
+    tags:
+      - 'v*'
   pull_request:
     paths:
       - 'Plain Craft Launcher 2/**'
@@ -65,8 +69,8 @@ jobs:
     - name: Upload a Build Artifact
       uses: actions/upload-artifact@v4
       with:
-        name: ${{ matrix.configuration }} ${{ env.describe }}
-        path: Plain Craft Launcher 2\obj\${{ matrix.configuration }}\PCL2_DLPatched.exe
+        name: XuanjianEdition-${{ matrix.configuration }}
+        path: Plain Craft Launcher 2\obj\${{ matrix.configuration }}\PCL2-XuanjianEdition.exe
 
     # 仅用于本地冒烟测试：打包含依赖的完整输出目录
     - name: Pack Full Output
@@ -78,3 +82,45 @@ jobs:
       with:
         name: full-${{ matrix.configuration }}
         path: full-${{ matrix.configuration }}.zip
+
+  release:
+    name: Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: windows-latest
+    permissions:
+      contents: write
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 1
+
+    - name: Download Build Output
+      uses: actions/download-artifact@v4
+      with:
+        name: XuanjianEdition-Release
+        path: dist
+
+    - name: Compose Release Title
+      shell: bash
+      run: |
+        tag="${GITHUB_REF_NAME}"
+        channel="Beta"
+        case "$tag" in
+          *-alpha*) channel="Alpha" ;;
+          *-beta*)  channel="Beta" ;;
+          *-rc*)    channel="RC" ;;
+        esac
+        echo "title=PCL2 Xuanjian Guild Edition ${tag} (${channel})" >> $GITHUB_ENV
+
+    - name: Publish Release
+      uses: softprops/action-gh-release@v2
+      with:
+        name: ${{ env.title }}
+        tag_name: ${{ github.ref_name }}
+        files: dist/PCL2-XuanjianEdition.exe
+        generate_release_notes: true
+        draft: false
+        prerelease: true
