@@ -696,6 +696,11 @@ Public Class FormMain
     End Sub
     Public Sub UpdateBackgroundAndTitleBar()
         Logger.Info("从设置更新背景图片与标题栏样式")
+        '本分支：首次运行时把标题栏从矢量字标切到文本预设，显示 PCL-XJE
+        If Not Settings.Get(Of Boolean)("SystemTitleLogoMigrated") Then
+            Settings.SetSafe("SystemTitleLogoMigrated", True)
+            Settings.Set("UiLogoType", 2)
+        End If
         '背景图片透明度
         ImgBack.Opacity = Settings.Get(Of Integer)("UiBackgroundOpacity") / 1000
         '背景图片模糊

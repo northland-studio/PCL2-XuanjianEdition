@@ -801,6 +801,7 @@
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Images\icon.ico" />
+    <Resource Include="Images\Splash.png" />
     <Resource Include="Images\Titles\golden_sword.png" />
   </ItemGroup>
   <ItemGroup>
