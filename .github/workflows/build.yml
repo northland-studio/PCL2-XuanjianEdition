@@ -70,7 +70,7 @@ jobs:
 
     # 仅用于本地冒烟测试：打包含依赖的完整输出目录
     - name: Pack Full Output
-      run: Compress-Archive -Path "Plain Craft Launcher 2\bin\${{ matrix.configuration }}\*" -DestinationPath "full-${{ matrix.configuration }}.zip" -Force
+      run: Compress-Archive -Path "Plain Craft Launcher 2\bin\*" -DestinationPath "full-${{ matrix.configuration }}.zip" -Force
 
     - name: Upload Full Output
       uses: actions/upload-artifact@v4
