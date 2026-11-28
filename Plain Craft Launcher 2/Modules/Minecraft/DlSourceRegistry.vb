@@ -28,6 +28,8 @@ Public Module DlSourceRegistry
 
     ''' <summary>
     ''' 所有内置源。顺序即默认顺序，排在前面表示优先使用。
+    ''' 其中 XuanjianAPI 为玄剑镜像：其清单与版本 JSON 已完成全部资源映射（清单入口模型），
+    ''' 因此只给清单地址，不做域名替换。
     ''' </summary>
     Public ReadOnly Property BuiltinSources As List(Of DlSourceRule) = New List(Of DlSourceRule) From {
         New DlSourceRule With {
@@ -51,8 +53,6 @@ Public Module DlSourceRegistry
         New DlSourceRule With {
             .Name = "XuanjianAPI",
             .BuiltinKey = KeyXuanjian,
-            '玄剑 CDN 已在自身清单与版本 JSON 里完成全部资源映射（清单入口模型），
-            '因此这里只给清单地址，不做域名替换。
             .VersionManifest = "https://mc-cdn.xuanjian.top/mc/game/version_manifest_v2.json",
             .Replacements = New List(Of KeyValuePair(Of String, String))
         }

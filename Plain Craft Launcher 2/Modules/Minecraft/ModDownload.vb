@@ -212,7 +212,10 @@ Public Module ModDownload
                 Case DlSourceRegistry.KeyBmclapi
                     Sub1 = DlClientListBmclapiLoader
                 Case Else
-                    Sub1 = New LoaderTask(Of String, DlClientListResult)($"DlClientList Custom {Entry.Url}", AddressOf DlClientListCustomMain)
+                    '既非官方也非 BMCLAPI 的内置源（如 XuanjianAPI）与自定义源共用通用加载器，
+                    '加载器标识用内置标识或自定义地址，避免内置源（无 Url）互相冲突。
+                    Dim CustomKey As String = If(Entry.IsBuiltin, Entry.BuiltinKey, Entry.Url)
+                    Sub1 = New LoaderTask(Of String, DlClientListResult)($"DlClientList Custom {CustomKey}", AddressOf DlClientListCustomMain)
                 End Select
             LoaderList.Add(New KeyValuePair(Of LoaderTask(Of String, DlClientListResult), Integer)(Sub1, Offset + TimeoutBase))
             Offset += TimeoutBase
@@ -237,8 +240,10 @@ Public Module ModDownload
     ''' </summary>
     Private Sub DlClientListCustomMain(Loader As LoaderTask(Of String, DlClientListResult))
         Dim SourceName As String = Loader.Name.Replace("DlClientList Custom ", "")
+        '加载器标识可能是内置源的标识（含 Url 为空的内置源），也可能是自定义源的地址。
         Dim Entry = DlSourceConfig.Load().FirstOrDefault(
-            Function(e) Not e.IsBuiltin AndAlso String.Equals(e.Url, SourceName, StringComparison.OrdinalIgnoreCase))
+            Function(e) (e.IsBuiltin AndAlso String.Equals(e.BuiltinKey, SourceName, StringComparison.OrdinalIgnoreCase)) OrElse
+                        (Not e.IsBuiltin AndAlso String.Equals(e.Url, SourceName, StringComparison.OrdinalIgnoreCase)))
         If Entry Is Nothing Then Throw New Exception($"自定义下载源 {SourceName} 已不存在")
         Dim Candidates As String() = DlSourceConfig.GetVersionManifestCandidates(Entry)
         If Candidates.Length = 0 Then Throw New Exception($"自定义下载源 {Entry.Name} 的地址无效")
