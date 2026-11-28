@@ -61,6 +61,10 @@ Public Class MyBitmap
     Public Sub New(FilePathOrResourceName As String)
         Try
             FilePathOrResourceName = FilePathOrResourceName.Replace("pack://application:,,,/images/", PathImage)
+            '兼容 WPF 风格的站内相对资源地址（如 /Images/Heads/Logo.png）
+            If FilePathOrResourceName.StartsWithF("/") AndAlso Not FilePathOrResourceName.StartsWithF("//") Then
+                FilePathOrResourceName = "pack://application:,,," & FilePathOrResourceName
+            End If
             If FilePathOrResourceName.StartsWithF(PathImage) Then
                 '使用缓存
                 Static Cache As New Concurrent.ConcurrentDictionary(Of String, MyBitmap)

@@ -6,7 +6,7 @@ Public Module ModBase
 #Region "声明"
 
     '下列版本信息由更新器自动修改
-    Public Const VersionBaseName As String = "3.0.1.1" '显示用版本名
+    Public Const VersionBaseName As String = "3.0.1.2" '显示用版本名
     '本分支（PCL2-DLPatched）的版本后缀：用于与官方 2.99.0.0 区分，避免更新器把两个版本视为同一版本。
     Public Const VersionBranchSuffix As String = "-DLPatched"
     Public Const CommitHash As String = "" 'Commit Hash，由 GitHub Workflow 自动替换
@@ -19,7 +19,7 @@ Public Module ModBase
     '版本信息
     '本分支（PCL2-DLPatched）的公测版本号。这里是唯一来源：
     '启动日志、崩溃报告、关于页显示的版本都取自它，改这一处即可。
-    Public Const VersionDisplay As String = "PCL2 Xuanjian Guild Edition v3.0.1.1 (Beta)"
+    Public Const VersionDisplay As String = "PCL2 Xuanjian Guild Edition v3.0.1.2 (Beta)"
 #If DEBUG Then
     Public Const BuildTypeDisplay As String = "开发版"
     Public Const BuildType As BuildTypes = BuildTypes.Debug
@@ -46,8 +46,10 @@ Public Module ModBase
     Public PathExe As String = Paths.Base & AppDomain.CurrentDomain.SetupInformation.ApplicationName
     ''' <summary>
     ''' 程序内嵌图片文件夹路径，以 / 结尾。
+    ''' 不写程序集名，避免程序集改名（如 PCL2-XuanjianEdition 含连字符）后
+    ''' pack URI 无法解析、内嵌图片全部加载失败。
     ''' </summary>
-    Public PathImage As String = "pack://application:,,,/PCL2-XuanjianEdition;component/Images/"
+    Public PathImage As String = "pack://application:,,,/Images/"
     ''' <summary>
     ''' 程序的缓存文件夹路径，以 \ 结尾。
     ''' </summary>

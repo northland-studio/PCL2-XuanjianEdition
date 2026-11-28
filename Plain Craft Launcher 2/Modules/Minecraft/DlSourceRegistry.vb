@@ -7,6 +7,7 @@ Public Module DlSourceRegistry
 
     Public Const KeyOfficial As String = "Official"
     Public Const KeyBmclapi As String = "Bmclapi"
+    Public Const KeyXuanjian As String = "Xuanjian"
 
     ''' <summary>
     ''' 官方版本清单地址。自定义源按「根地址/官方域名」规则映射。
@@ -46,6 +47,14 @@ Public Module DlSourceRegistry
                 MakeRule("https://libraries.minecraft.net", "https://bmclapi2.bangbang93.com/libraries"),
                 MakeRule("https://resources.download.minecraft.net", "https://bmclapi2.bangbang93.com/assets")
             }
+        },
+        New DlSourceRule With {
+            .Name = "XuanjianAPI",
+            .BuiltinKey = KeyXuanjian,
+            '玄剑 CDN 已在自身清单与版本 JSON 里完成全部资源映射（清单入口模型），
+            '因此这里只给清单地址，不做域名替换。
+            .VersionManifest = "https://mc-cdn.xuanjian.top/mc/game/version_manifest_v2.json",
+            .Replacements = New List(Of KeyValuePair(Of String, String))
         }
     }
 
