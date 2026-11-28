@@ -109,8 +109,8 @@ Public Module ModGuild
                 Dim Json = JObject.Parse(Encoding.UTF8.GetString(Plain))
                 AccessToken = If(Json.Value(Of String)("access_token"), "")
                 RefreshToken = If(Json.Value(Of String)("refresh_token"), "")
-                AccessExpires = If(Json.Value(Of Long)("expires_at"), 0L)
-                LastVerified = If(Json.Value(Of Long)("last_verified"), 0L)
+                AccessExpires = If(Json.Value(Of Nullable(Of Long))("expires_at"), 0L)
+                LastVerified = If(Json.Value(Of Nullable(Of Long))("last_verified"), 0L)
             End If
         Catch ex As Exception
             Logger.Warn(ex, "读取公会登录令牌失败，将要求重新登录")
@@ -205,7 +205,7 @@ Public Module ModGuild
     ''' </summary>
     Public Function StartLogin(Optional Feedback As Action(Of String) = Nothing) As Boolean
         Dim Verifier As String = RandomBase64Url(32)
-        Dim Challenge As String = Base64UrlEncode(SHA256(Encoding.ASCII.GetBytes(Verifier)))
+        Dim Challenge As String = Base64UrlEncode(ComputeSha256(Encoding.ASCII.GetBytes(Verifier)))
         Dim State As String = RandomBase64Url(16)
         Dim Url As String =
             $"{GuildSite}/api/oauth/authorize?response_type=code&client_id={Uri.EscapeDataString(GuildClientId)}" &
@@ -555,6 +555,12 @@ Public Module ModGuild
 #Region "工具"
 
     ''' <summary>生成 URL 安全的随机串（Base64Url，无填充）。</summary>
+    ''' <summary>计算 SHA-256 摘要。</summary>
+    Private Function ComputeSha256(Bytes As Byte()) As Byte()
+        Using Sha As System.Security.Cryptography.SHA256 = System.Security.Cryptography.SHA256.Create()
+            Return Sha.ComputeHash(Bytes)
+        End Using
+    End Function
     Private Function RandomBase64Url(ByteCount As Integer) As String
         Dim Buffer(ByteCount - 1) As Byte
         Using Rng As RandomNumberGenerator = RandomNumberGenerator.Create()
