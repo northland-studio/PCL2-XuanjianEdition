@@ -8,7 +8,7 @@
 
 | | |
 | --- | --- |
-| 当前版本 | `v3.0.1.3`（Beta） |
+| 当前版本 | `v3.1.0`（正式版） |
 | 官网 | <https://xuanjian.top> |
 | 下载 | [Releases](https://github.com/northland-studio/PCL2-XuanjianEdition/releases) |
 | 产物 | `PCL2-XuanjianEdition.exe`（需连同同目录 DLL 一起使用） |
@@ -191,14 +191,14 @@ msbuild "Plain Craft Launcher 2\Plain Craft Launcher 2.vbproj" -p:Configuration=
 
 ### 发布
 
-推送形如 `v3.0.1.3` 的标签会自动构建并创建 GitHub Release：
+推送形如 `v3.1.0` 的标签会自动构建并创建 GitHub Release：
 
-- 标题：`PCL2 Xuanjian Guild Edition v3.0.1.3 (Beta)`
+- 正式版（标签**无后缀**，如 `v3.1.0`）：标题 `PCL2 Xuanjian Guild Edition v3.1.0（正式版）`，标记为 Latest，`prerelease=false`
+- 预发布（标签带 `-alpha` / `-beta` / `-rc`，如 `v3.2.0-beta1`）：标题括号写频道，`prerelease=true`，不计入 Latest
 - 附件：`PCL2-XuanjianEdition.exe`
-- 标签后缀 `-alpha` / `-beta` / `-rc` 会写入标题的频道括号，默认 `Beta`
 
 ```bash
-git tag v3.0.1.3 && git push origin v3.0.1.3
+git tag v3.1.0 && git push origin v3.1.0
 ```
 
 ---

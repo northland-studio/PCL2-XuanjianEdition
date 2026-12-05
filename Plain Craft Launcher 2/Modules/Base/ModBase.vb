@@ -6,20 +6,20 @@ Public Module ModBase
 #Region "声明"
 
     '下列版本信息由更新器自动修改
-    Public Const VersionBaseName As String = "3.0.1.3" '显示用版本名
+    Public Const VersionBaseName As String = "3.1.0" '显示用版本名
     '本分支（PCL2-DLPatched）的版本后缀：用于与官方 2.99.0.0 区分，避免更新器把两个版本视为同一版本。
     Public Const VersionBranchSuffix As String = "-DLPatched"
     Public Const CommitHash As String = "" 'Commit Hash，由 GitHub Workflow 自动替换
 #If RELEASE Then
-    Public Const VersionCode As Integer = 413 '正式版
+    Public Const VersionCode As Integer = 415 '正式版
 #Else
-    Public Const VersionCode As Integer = 414 '快照版
+    Public Const VersionCode As Integer = 416 '快照版
 #End If
 
     '版本信息
     '本分支（PCL2-DLPatched）的公测版本号。这里是唯一来源：
     '启动日志、崩溃报告、关于页显示的版本都取自它，改这一处即可。
-    Public Const VersionDisplay As String = "PCL2 Xuanjian Guild Edition v3.0.1.3 (Beta)"
+    Public Const VersionDisplay As String = "PCL2 Xuanjian Guild Edition v3.1.0"
 #If DEBUG Then
     Public Const BuildTypeDisplay As String = "开发版"
     Public Const BuildType As BuildTypes = BuildTypes.Debug

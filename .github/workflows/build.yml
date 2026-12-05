@@ -107,13 +107,18 @@ jobs:
       shell: bash
       run: |
         tag="${GITHUB_REF_NAME}"
-        channel="Beta"
+        # 无后缀标签 = 正式版（prerelease=false，并标记为 Latest）
+        channel="正式版"
+        prerelease="false"
+        make_latest="true"
         case "$tag" in
-          *-alpha*) channel="Alpha" ;;
-          *-beta*)  channel="Beta" ;;
-          *-rc*)    channel="RC" ;;
+          *-alpha*) channel="Alpha"; prerelease="true"; make_latest="false" ;;
+          *-beta*)  channel="Beta";  prerelease="true"; make_latest="false" ;;
+          *-rc*)    channel="RC";    prerelease="true"; make_latest="false" ;;
         esac
-        echo "title=PCL2 Xuanjian Guild Edition ${tag} (${channel})" >> $GITHUB_ENV
+        echo "title=PCL2 Xuanjian Guild Edition ${tag}（${channel}）" >> $GITHUB_ENV
+        echo "prerelease=${prerelease}" >> $GITHUB_ENV
+        echo "make_latest=${make_latest}" >> $GITHUB_ENV
 
     - name: Publish Release
       uses: softprops/action-gh-release@v2
@@ -123,4 +128,5 @@ jobs:
         files: dist/PCL2-XuanjianEdition.exe
         generate_release_notes: true
         draft: false
-        prerelease: true
+        prerelease: ${{ env.prerelease == 'true' }}
+        make_latest: ${{ env.make_latest }}
